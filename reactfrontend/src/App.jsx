@@ -7,6 +7,8 @@ import Main from './component/Main'
 import Login from './component/Login'
 import Registration from './component/Registration'
 import 'bootstrap/dist/css/bootstrap.min.css';
+import Dashboard from './component/Dashboard';
+import Cart from './component/Cart';
 
 function App() {
   
@@ -19,7 +21,8 @@ function App() {
    <Route path='/' element={<Main/>} />
    <Route path='/login' element={<Login/>} />
    <Route path='/register' element={<Registration />} />
-
+   <Route path='/dashboard' element={<Dashboard />} />
+   <Route path='/cart' element={<Cart />} />
       </Routes>
       </BrowserRouter>
     </>

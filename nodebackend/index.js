@@ -100,6 +100,72 @@ if(req.url=='/register' && req.method=="POST"){
    
 }
 
+if (req.url == '/addToCart' && req.method == "POST") {
+  let body = "";
+  req.on('data', chunk => { body += chunk; });
+
+  req.on('end', async () => {
+    const { email, item } = JSON.parse(body);
+
+    let cart = [];
+    try {
+      const fdata = await fs.readFile('cart.json', { encoding: 'utf-8' });
+      cart = JSON.parse(fdata);
+    } catch (err) {
+      cart = [];
+    }
+
+    cart.push({ email, item });
+    await fs.writeFile('cart.json', JSON.stringify(cart, null, 2));
+
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ msg: "Item added to cart successfully!" }));
+  });
+}
+
+
+if (req.url.startsWith('/showCart') && req.method == "GET") {
+  const email = new URL(req.url, `http://${req.headers.host}`).searchParams.get("email");
+
+  try {
+    const fdata = await fs.readFile('cart.json', { encoding: 'utf-8' });
+    const cart = JSON.parse(fdata);
+    const userCart = cart.filter(c => c.email === email);
+
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ msg: userCart }));
+  } catch (err) {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ msg: [] }));
+  }
+}
+if (req.url == '/removeFromCart' && req.method == "POST") {
+  let body = "";
+  req.on('data', chunk => { body += chunk; });
+
+  req.on('end', async () => {
+    const { email, id } = JSON.parse(body);
+
+    try {
+      const fdata = await fs.readFile('cart.json', { encoding: 'utf-8' });
+      let cart = JSON.parse(fdata);
+
+      // remove only the item for that user
+      cart = cart.filter(c => !(c.email === email && c.item.id === id));
+
+      await fs.writeFile('cart.json', JSON.stringify(cart, null, 2));
+
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ msg: "Item removed from cart successfully!" }));
+    } catch (err) {
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ msg: "Error removing item" }));
+    }
+  });
+}
+
+
+
 if(req.url=='/login' && req.method=="POST"){
 
     let arr=[]
